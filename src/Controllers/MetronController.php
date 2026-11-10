@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Services\{Auth, Mail, Config, Payment, MetronSetting};
 use App\Services\ClientTokenSecurity;
+use App\Services\SharedApplePassword;
 use App\Models\{Ip,
     Ann,
     Code,
@@ -162,7 +163,12 @@ class MetronController extends BaseController
             die($mt['msg']);
         }
 
-        return $this->view()->display('user/shared_account.tpl');
+        $settings = MetronSetting::getPublicSetting();
+        $settings['shared_account'] = SharedApplePassword::apply(
+            (array) ($settings['shared_account'] ?? []),
+            $this->user->class
+        );
+        return $this->view()->assign('metron', $settings)->display('user/shared_account.tpl');
     }
 
     public function getmoney($request, $response, $args)
@@ -1192,11 +1198,23 @@ class MetronController extends BaseController
         $type = $request->getParam('type');
         $key = $request->getParam('key');
 
+        $groups = (array) MetronSetting::get('shared_account');
+        $entry = is_string($type) && (is_string($key) || is_int($key))
+            ? ($groups[$type][$key] ?? null) : null;
+        if (!$this->user->isLogin || !is_array($entry)
+            || ($groups[$type]['show'] ?? false) !== true
+            || (int) $this->user->class < (int) ($entry['class'] ?? 0)
+            || ($entry['check'] ?? false) !== true) {
+            return $response->withJson(['ret' => 0, 'msg' => '当前账号不可检测']);
+        }
+        if ($type === 'AppleID') {
+            $groups = SharedApplePassword::apply($groups, $this->user->class);
+        }
         $url = "https://idmsa.apple.com/appleauth/auth/signin";
         $data = [
-            "accountName" => MetronSetting::get('shared_account')[$type][$key]['account'],
+            "accountName" => $groups[$type][$key]['account'],
             "rememberMe" => false,
-            "password" => MetronSetting::get('shared_account')[$type][$key]['passwd'],
+            "password" => $groups[$type][$key]['passwd'],
         ];
         $header = [];
         $header[] = 'Content-Type: application/json';
