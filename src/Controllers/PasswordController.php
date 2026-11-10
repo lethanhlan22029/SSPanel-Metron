@@ -10,6 +10,7 @@ use App\Models\{
 };
 use App\Utils\Hash;
 use App\Services\Password;
+use App\Services\ClientTokenSecurity;
 
 /***
  * Class Password
@@ -124,7 +125,7 @@ class PasswordController extends BaseController
         $user->pass = $hashPassword;
         $user->ga_enable = 0;
 
-        if (!$user->save()) {
+        if (!ClientTokenSecurity::saveCredentials($user)) {
             $rs['ret'] = 0;
             $rs['msg'] = '重置失败，请重试';
         } else {
