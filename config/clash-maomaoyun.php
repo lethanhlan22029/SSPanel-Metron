@@ -34,7 +34,7 @@ return (static function () {
             'bind-address' => '127.0.0.1',
             'mode' => 'rule',
             'log-level' => 'warning',
-            'ipv6' => false,
+            'ipv6' => true,
             'unified-delay' => true,
             'tcp-concurrent' => true,
             'profile' => [
@@ -44,7 +44,7 @@ return (static function () {
             'dns' => [
                 'enable' => true,
                 'listen' => '127.0.0.1:1053',
-                'ipv6' => false,
+                'ipv6' => true,
                 'enhanced-mode' => 'fake-ip',
                 'fake-ip-range' => '198.18.0.1/16',
                 'fake-ip-filter' => [
