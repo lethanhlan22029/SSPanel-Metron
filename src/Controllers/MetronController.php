@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Services\{Auth, Mail, Config, Payment, MetronSetting};
+use App\Services\ClientTokenSecurity;
 use App\Models\{Ip,
     Ann,
     Code,
@@ -320,7 +321,7 @@ class MetronController extends BaseController
                 }
                 $hashPwd = Hash::passwordHash($new_passwd);
                 $user->pass = $hashPwd;
-                $user->save();
+                ClientTokenSecurity::saveCredentials($user);
                 $user->clean_link();
 
                 $res['ret'] = 1;
