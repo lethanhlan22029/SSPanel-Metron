@@ -63,9 +63,9 @@
                                                             <main class="kanban-drag">
                                                                 {if $user->class >= $acc['class']}
                                                                 <label>账号：</label>
-                                                                <div class="{$style[$theme_style]['shared']['item']} kanban-item copy-text cursor_onclick" data-clipboard-text="{$acc['account']|escape:'html'}">{$acc['account']|escape:'html'}</div>
+                                                                <div class="{$style[$theme_style]['shared']['item']} kanban-item copy-text cursor_onclick" data-clipboard-text="{$acc['account']}">{$acc['account']}</div>
                                                                 <label>密码：</label>
-                                                                <div class="{$style[$theme_style]['shared']['item']} kanban-item copy-text cursor_onclick" data-clipboard-text="{$acc['passwd']|escape:'html'}">{if $acc['hidepawd'] === true}点击复制后在密码框粘贴{else}{$acc['passwd']|escape:'html'}{/if}</div>
+                                                                <div class="{$style[$theme_style]['shared']['item']} kanban-item copy-text cursor_onclick" data-clipboard-text="{$acc['passwd']}">{if $acc['hidepawd'] === true}点击复制后在密码框粘贴{else}{$acc['passwd']}{/if}</div>
                                                                 {else}
                                                                 <label>账号：</label>
                                                                 <div class="{$style[$theme_style]['shared']['item']} kanban-item">该账号仅 <span class="text-{$css[$fornum]}">{$metron['user_level'][$acc['class']]}[LV.{$acc['class']}]</span> 及以上会员可用</div>
