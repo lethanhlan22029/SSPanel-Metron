@@ -73,7 +73,15 @@ class MetronClientController
         if ($user === null || (int) $user->enable !== 1) {
             return $response->withJson(['ret' => -1, 'msg' => '登录已失效，请重新登录']);
         }
+        // Explicitly select the client profile without changing the panel default.
+        if (!isset($_ENV['Clash_Profiles']['maomaoyun'])
+            || !is_array($_ENV['Clash_Profiles']['maomaoyun'])) {
+            return $response->withJson(['ret' => 0, 'msg' => '客户端专用订阅方案未配置，请联系管理员']);
+        }
         $links = LinkController::getSubinfo($user, 0);
+        $subscriptionUrl = $links['clash'];
+        $subscriptionUrl .= strpos($subscriptionUrl, '?') === false ? '?' : '&';
+        $subscriptionUrl .= 'profiles=maomaoyun';
         $level = (int) $user->class;
         $levels = MetronSetting::get('user_level');
         $lifetimeExpiry = $user->class_expire === '1989-06-04 00:05:00';
@@ -83,7 +91,7 @@ class MetronClientController
         return $response->withJson([
             'ret' => 1,
             'data' => [
-                'subscription_url' => $links['clash'],
+                'subscription_url' => $subscriptionUrl,
                 'expire_time' => (int) $token->expireTime,
                 'account' => [
                     'name' => (string) $user->user_name,
