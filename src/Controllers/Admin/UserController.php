@@ -12,6 +12,7 @@ use App\Models\{
     DetectBanLog
 };
 use App\Services\{
+    ClientTokenSecurity,
     Auth,
     Mail,
     Config,
@@ -403,7 +404,10 @@ class UserController extends AdminController
             $DetectBanLog->save();
         }
 
-        if (!$user->save()) {
+        $securityChanged = $user->isDirty('pass')
+            || (string) $user->ga_enable !== (string) $user->getOriginal('ga_enable');
+        $saved = $securityChanged ? ClientTokenSecurity::saveCredentials($user) : $user->save();
+        if (!$saved) {
             $rs['ret'] = 0;
             $rs['msg'] = '修改失败';
             return $response->getBody()->write(json_encode($rs));
