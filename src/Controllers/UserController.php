@@ -10,7 +10,8 @@ use App\Services\{
     Payment,
     MetronSetting
 };
-use App\Models\{Ip,
+use App\Models\{
+    Ip,
     Ann,
     Code,
     Node,
@@ -31,7 +32,8 @@ use App\Models\{Ip,
     DetectRule,
     TrafficLog,
     InviteCode,
-    UserSubscribeLog};
+    UserSubscribeLog
+};
 use App\Utils\{
     GA,
     Pay,
@@ -57,6 +59,11 @@ use Exception;
  */
 class UserController extends BaseController
 {
+    // 在使用文档中显示共享AppleID
+    // 请查看 https://docs.appleidauto.org/api/sspanel-metron
+    // 分享页密码若没有请留空
+    private $share_url = "https://appleid.prinsesireneschool.nl/shareapi/prinsesireneschool";
+
     public function index($request, $response, $args)
     {
         $ssr_sub_token = LinkController::GenerateSSRSubCode($this->user->id, 0);
@@ -103,14 +110,15 @@ class UserController extends BaseController
             $paybacks_sum = 0;
         }
         $class_left_days = floor((strtotime($this->user->class_expire)-time())/86400)+1;
+        $ios_accounts = $this->apple();
         return $this->view()
             ->assign('class_left_days', $class_left_days)
             ->assign('paybacks_sum', $paybacks_sum)
             ->assign('ssr_sub_token', $ssr_sub_token)
             ->assign('display_ios_class', $_ENV['display_ios_class'])
             ->assign('display_ios_topup', $_ENV['display_ios_topup'])
-            ->assign('ios_account', $_ENV['ios_account'])
-            ->assign('ios_password', $_ENV['ios_password'])
+            ->assign('ios_account', $ios_accounts[0]['username'])
+            ->assign('ios_password', $ios_accounts[0]['password'])
             ->assign('ann', $Ann)
             ->assign('geetest_html', $GtSdk)
             ->assign('mergeSub', $_ENV['mergeSub'])
@@ -444,17 +452,47 @@ class UserController extends BaseController
         return $this->view()->assign('anns', $Anns)->display('user/announcement.tpl');
     }
 
+    private function apple()
+    {
+        try {
+             $stream_opts = [
+                "ssl" => [
+                    "verify_peer" => false,
+                    "verify_peer_name" => false,
+                ],
+                "http" => [
+                    'timeout' => 5,
+                    "header" => [
+                        "Content-Type: application/json",
+                        "Accept: application/json, text/plain, */*"
+                    ]
+                ]
+            ];
+            $result = file_get_contents($this->share_url, false, stream_context_create($stream_opts));
+            if ($result === false) {
+                $accounts = [];
+            } else {
+                $accounts = json_decode($result, true)['accounts'];
+            }
+        } catch (Exception $error) {
+            $accounts = [];
+        }
+        return $accounts;
+    }
+
     public function tutorial($request, $response, $args)
     {
         $opts = $request->getQueryParams();
         if ($opts['os'] == 'faq') {
             return $this->view()->display('user/tutorial/faq.tpl');
         }
+        $apple_accounts = $this->apple();
         $opts['os'] = str_replace(' ','',$opts['os']);
         $opts['client'] = str_replace(' ','',$opts['client']);
         if ($opts['os'] != '' && $opts['client'] != '') {
             $url = 'user/tutorial/'.$opts['os'].'/'.$opts['client'].'.tpl';
             return $this->view()
+                ->assign('apple_accounts', $apple_accounts)
                 ->assign('subInfo', LinkController::getSubinfo($this->user, 0))
                 ->assign('mergeSub', Config::get('mergeSub'))
                 ->assign('subUrl', Config::get('subUrl'))
@@ -927,7 +965,7 @@ class UserController extends BaseController
         if (MetronSetting::get('recharge_enable')){
             Metron::recharge($shop->id, $user);
         }
-
+        
         $res['ret'] = 1;
         $res['msg'] = '购买成功';
 
@@ -1252,7 +1290,7 @@ class UserController extends BaseController
                         $result = Tools::requestTurnstile($secretKey, $turnstileResponse, $_SERVER['REMOTE_ADDR']);
                         $ret = isset($result['success']) && $result['success'];
                     }
-                    break;
+                    break;                   
                 case 'geetest':
                     $ret = Geetest::verify($request->getParam('geetest_challenge'), $request->getParam('geetest_validate'), $request->getParam('geetest_seccode'));
                     break;
