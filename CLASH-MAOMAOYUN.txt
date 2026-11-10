@@ -1,10 +1,11 @@
 Metron 猫猫云客户端专用 Clash / Mihomo 订阅配置
 
-一、上传四个文件
+一、上传五个文件
   config/clash-maomaoyun.php
   resources/conf/clash/maomaoyun.tpl
   src/Controllers/Api/Client/MetronClientController.php
   src/Controllers/ConfController.php
+  src/Controllers/LinkController.php
 按目录上传到面板，不要覆盖原 appprofile.php、.config.php 或默认规则。
 PHP 配置文件返回数组，不是可直接导入客户端的 YAML。
 规则 tpl 只有 rules 列表，不含 rules: 或 payload: 外层。
@@ -18,9 +19,10 @@ PHP 配置文件返回数组，不是可直接导入客户端的 YAML。
 三、客户端自动选用
 不要修改 config/.config.php 中的 Clash_DefaultProfiles，也不要替换原默认规则。
 客户端 POST /api/client/session 验证登录后，返回明确带 profiles=maomaoyun 的订阅地址。
-网页显示的普通 Clash 链接、其他客户端和其他订阅格式继续使用原有方案。
+网页复制的 Clash 链接也明确带 ?clash=1&profiles=maomaoyun；其他订阅格式不变。
+不带 profiles 的旧 Clash 链接继续按原 Clash_DefaultProfiles 选择；本次未修改全局默认值。
 如果没有注册专用方案，客户端接口会给出部署提示，不会悄悄回退成面板默认方案。
-四个文件上传、注册后，在猫猫云客户端账号页点击“更新订阅”，或重新启动客户端。
+五个文件上传、注册后，在猫猫云客户端账号页点击“更新订阅”，或重新启动客户端。
 专用方案启用 HideManagedConfig，不在 YAML 开头写入完整订阅链接；其他方案保持原格式。
 已部署上一版专用方案时，只需更新 config/clash-maomaoyun.php 和 src/Controllers/ConfController.php。
 客户端无需重新编译；第一次切换方案时，新分组会采用新方案的默认选择。

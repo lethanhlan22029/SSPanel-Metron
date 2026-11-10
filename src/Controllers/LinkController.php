@@ -452,7 +452,7 @@ class LinkController extends BaseController
             'ssd' => '?ssd=1',
             'anxray'=> '?anxray=1',
             'singbox' => '?singbox=1',
-            'clash' => '?clash=1',
+            'clash' => '?clash=1&profiles=maomaoyun',
             'clash_provider' => '?list=clash',
             'surge' => '?surge=' . $int,
             'surge_node' => '?list=surge',

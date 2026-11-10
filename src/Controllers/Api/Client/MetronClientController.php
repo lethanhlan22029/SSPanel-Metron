@@ -80,8 +80,10 @@ class MetronClientController
         }
         $links = LinkController::getSubinfo($user, 0);
         $subscriptionUrl = $links['clash'];
-        $subscriptionUrl .= strpos($subscriptionUrl, '?') === false ? '?' : '&';
-        $subscriptionUrl .= 'profiles=maomaoyun';
+        if (strpos($subscriptionUrl, 'profiles=maomaoyun') === false) {
+            $subscriptionUrl .= strpos($subscriptionUrl, '?') === false ? '?' : '&';
+            $subscriptionUrl .= 'profiles=maomaoyun';
+        }
         $level = (int) $user->class;
         $levels = MetronSetting::get('user_level');
         $lifetimeExpiry = $user->class_expire === '1989-06-04 00:05:00';
