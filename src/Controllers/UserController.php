@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Services\{
+    ClientTokenSecurity,
     Auth,
     Mail,
     Config,
@@ -306,7 +307,7 @@ class UserController extends BaseController
 
         // 开启用户二步验证
         $user->ga_enable = 1;
-        $user->save();
+        ClientTokenSecurity::saveCredentials($user);
 
         $res['ret'] = 1;
         $res['msg'] = '成功开启二步验证';
@@ -333,7 +334,7 @@ class UserController extends BaseController
         }
 
         $user->ga_enable = $enable;
-        $user->save();
+        ClientTokenSecurity::saveCredentials($user);
 
 
         $res['ret'] = 1;
@@ -367,7 +368,7 @@ class UserController extends BaseController
         $secret = $ga->createSecret();
 
         $user->ga_token = $secret;
-        $user->save();
+        ClientTokenSecurity::saveCredentials($user);
         return $response->withStatus(302)->withHeader('Location', '/user/edit');
     }
 
@@ -621,7 +622,7 @@ class UserController extends BaseController
         }
         $hashPwd = Hash::passwordHash($pwd);
         $user->pass = $hashPwd;
-        $user->save();
+        ClientTokenSecurity::saveCredentials($user);
 
         $user->clean_link();
 
