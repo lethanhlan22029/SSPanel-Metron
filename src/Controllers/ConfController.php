@@ -355,7 +355,9 @@ class ConfController extends BaseController
         );
 
         $Conf = [
-            '#!MANAGED-CONFIG ' . $_ENV['baseUrl'] . $_SERVER['REQUEST_URI'],
+            !empty($Configs['HideManagedConfig'])
+                ? '# Client-managed subscription'
+                : '#!MANAGED-CONFIG ' . $_ENV['baseUrl'] . $_SERVER['REQUEST_URI'],
             '',
             '#---------------------------------------------------#',
             '## 上次更新于：' . date("Y-m-d h:i:s"),

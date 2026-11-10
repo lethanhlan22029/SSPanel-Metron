@@ -26,6 +26,7 @@ return (static function () {
     };
 
     return [
+        'HideManagedConfig' => true,
         'Checks' => [],
         'General' => [
             'mixed-port' => 7890,
